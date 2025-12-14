@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  email-processor:
+    build: .
+    command: python run.py email
+    environment:
+      - CONTINUOUS_MODE=true
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - WHATSAPP_PHONE_NUMBER_ID=${WHATSAPP_PHONE_NUMBER_ID}
+      - WHATSAPP_ACCESS_TOKEN=${WHATSAPP_ACCESS_TOKEN}
+      - WEBHOOK_VERIFY_TOKEN=${WEBHOOK_VERIFY_TOKEN}
+      - ADMIN_WHATSAPP_NUMBER=${ADMIN_WHATSAPP_NUMBER}
+      - SPREADSHEET_NAME=${SPREADSHEET_NAME}
+    volumes:
+      - ./secrets:/app/secrets
+    restart: unless-stopped
+
+  webhook-server:
+    build: .
+    command: python run.py webhook
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - WHATSAPP_PHONE_NUMBER_ID=${WHATSAPP_PHONE_NUMBER_ID}
+      - WHATSAPP_ACCESS_TOKEN=${WHATSAPP_ACCESS_TOKEN}
+      - WEBHOOK_VERIFY_TOKEN=${WEBHOOK_VERIFY_TOKEN}
+      - ADMIN_WHATSAPP_NUMBER=${ADMIN_WHATSAPP_NUMBER}
+      - SPREADSHEET_NAME=${SPREADSHEET_NAME}
+    volumes:
+      - ./secrets:/app/secrets
+    restart: unless-stopped
+
